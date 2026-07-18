@@ -1,6 +1,6 @@
 # AI Skills Installer
 
-一键安装 AI 编码 **Skills / Rules**，支持 **Claude Code** 和 **Cursor**（含 CLI）。可项目级或全局安装，自动去重，避免同名 Skill 重复加载。
+一键安装 AI 编码 **Skills / Rules**，支持 **Claude Code**、**Cursor** 和 **Codex CLI**。可项目级或全局安装，自动去重，避免同名 Skill 重复加载。
 
 **仓库**：[github.com/laiyangwuying/ai-skills](https://github.com/laiyangwuying/ai-skills/tree/main)
 
@@ -15,8 +15,11 @@
 cd /你的项目目录
 bash <(curl -fsSL https://raw.githubusercontent.com/laiyangwuying/ai-skills/main/install-ai-skills.sh)
 
-# 全局安装（Skills → ~/.cursor/skills/ / ~/.claude/skills/）
+# 全局安装（同时安装到 Claude Code、Cursor 和 Codex CLI）
 bash <(curl -fsSL https://raw.githubusercontent.com/laiyangwuying/ai-skills/main/install-ai-skills.sh) --global
+
+# 仅安装 Codex CLI 全局 Skills → ~/.agents/skills/
+bash <(curl -fsSL https://raw.githubusercontent.com/laiyangwuying/ai-skills/main/install-ai-skills.sh) --all --global --codex
 
 # 查看全部选项
 bash <(curl -fsSL https://raw.githubusercontent.com/laiyangwuying/ai-skills/main/install-ai-skills.sh) --help
@@ -72,8 +75,11 @@ git commit -m "chore: add AI skills and rules"
 |------|------|
 | `--claude` | 仅安装 Claude Code |
 | `--cursor` | 仅安装 Cursor |
+| `--codex` | 仅安装 Codex CLI |
 | `--global` | 全局安装（默认：当前项目目录） |
 | `--help` | 显示帮助 |
+
+未指定目标工具时，默认同时安装到 Claude Code、Cursor 和 Codex CLI。目标参数可组合，例如 `--claude --codex`。
 
 ### Skill 包（可组合）
 
@@ -147,10 +153,12 @@ karpathy → uiux → nextjs → nestjs → react-native → tdd → awesome →
 
 ## 安装路径
 
-| 模式 | Claude Skills | Cursor Skills | Cursor Rules (.mdc) |
-|------|---------------|---------------|---------------------|
-| **项目级**（默认） | `./skills/` | `./.cursor/skills/` | `./.cursor/rules/` |
-| **全局** `--global` | `~/.claude/skills/` | `~/.cursor/skills/` | ❌ 不支持 |
+| 模式 | Claude Skills | Cursor Skills | Codex Skills | Cursor Rules (.mdc) |
+|------|---------------|---------------|--------------|---------------------|
+| **项目级**（默认） | `./skills/` | `./.cursor/skills/` | `./.agents/skills/` | `./.cursor/rules/` |
+| **全局** `--global` | `~/.claude/skills/` | `~/.cursor/skills/` | `~/.agents/skills/` | ❌ 不支持 |
+
+Codex CLI 按官方约定扫描项目中的 `.agents/skills/`，以及用户全局的 `$HOME/.agents/skills/`。Codex 不使用 Cursor 的 `.mdc` 规则。
 
 ### 全局模式与 .mdc 规则
 
@@ -167,7 +175,7 @@ Claude CLI 不使用 `.mdc`；全局用 `~/.claude/CLAUDE.md` + `~/.claude/skill
 
 ### 项目级自动跳过（全局已有同名 Skill）
 
-不加 `--global` 时，若 `~/.cursor/skills/<name>/` 或 `~/.claude/skills/<name>/` 已存在同名 Skill，**不再写入项目目录**：
+不加 `--global` 时，若 `~/.cursor/skills/<name>/`、`~/.claude/skills/<name>/` 或 `~/.agents/skills/<name>/` 已存在相应工具的同名 Skill，**不再写入该工具的项目目录**。
 
 ```
 [WARN]  跳过 Cursor 项目 Skill: adding-docker（全局已有 ~/.cursor/skills/adding-docker/）
@@ -198,9 +206,11 @@ $SCRIPT --perf --cursor                             # 内核 / 网络 / 性能
 $SCRIPT --tdd --cursor                              # TDD / 测试
 $SCRIPT --awesome --cursor-rules --cursor           # 全栈精选
 $SCRIPT --nestjs --devops --perf --cursor           # 组合
+$SCRIPT --nextjs --tdd --codex                      # Codex CLI 项目 Skills
 
 # 全局一次装齐
 $SCRIPT --all --global --cursor
+$SCRIPT --all --global --codex
 ```
 
 ---
@@ -253,10 +263,12 @@ Cursor 无全局 `.mdc` 文件路径。可选方案：
 
 ## 安装后
 
-1. **重启** Cursor / Claude CLI
-2. 全局 Skills → **Settings → Skills**
-3. 项目 Rules → `.cursor/rules/*.mdc`
-4. 项目 Skills → `.cursor/skills/*/SKILL.md`
+1. **重启** Cursor / Claude Code / Codex CLI
+2. Cursor 全局 Skills → **Settings → Skills**
+3. Codex CLI 中可用 `/skills` 或 `$` 选择 Skill
+4. Cursor 项目 Rules → `.cursor/rules/*.mdc`
+5. Cursor 项目 Skills → `.cursor/skills/*/SKILL.md`
+6. Codex 项目 Skills → `.agents/skills/*/SKILL.md`
 
 ---
 

@@ -2,7 +2,7 @@
 # =============================================================================
 # install-ai-skills.sh
 # 一键安装 AI 编码 Skills / Rules（Karpathy、UI/UX、Next.js、NestJS 等）
-# 支持 Claude Code 和 Cursor，支持项目级和全局安装
+# 支持 Claude Code、Cursor 和 Codex CLI，支持项目级和全局安装
 #
 # 用法:
 #   bash install-ai-skills.sh [选项]
@@ -10,6 +10,7 @@
 # 选项:
 #   --claude        仅安装 Claude Code 规则
 #   --cursor        仅安装 Cursor 规则
+#   --codex         仅安装 Codex CLI Skills
 #   --global        全局安装 (默认: 当前项目)
 #   --karpathy      安装 Karpathy Guidelines + Self-Rationalization Guard
 #   --uiux          安装 UI/UX Pro Max Skill
@@ -38,7 +39,8 @@ BLUE='\033[0;34m'; CYAN='\033[0;36m'; BOLD='\033[1m'; RESET='\033[0m'
 # ── 源地址 ────────────────────────────────────────────────────────────────────
 GITHUB_RAW="https://raw.githubusercontent.com"
 KARPATHY_BASE="${GITHUB_RAW}/multica-ai/andrej-karpathy-skills/main"
-UIUX_BASE="${GITHUB_RAW}/nextlevelbuilder/ui-ux-pro-max-skill/main"
+UIUX_REPO="nextlevelbuilder/ui-ux-pro-max-skill"
+UIUX_BASE="${GITHUB_RAW}/${UIUX_REPO}/main"
 VERCEL_SKILLS_REPO="vercel-labs/agent-skills"
 CALLSTACK_SKILLS_REPO="callstackincubator/agent-skills"
 MATTPOCOCK_SKILLS_REPO="mattpocock/skills"
@@ -53,6 +55,7 @@ OFFICE_SKILLS_REPO="tfriedel/claude-office-skills"
 # ── 默认配置 ─────────────────────────────────────────────────────────────────
 INSTALL_CLAUDE=true
 INSTALL_CURSOR=true
+INSTALL_CODEX=true
 GLOBAL=false
 BUNDLES=()
 _REPO_TREE_CACHE_DIR=""
@@ -238,6 +241,7 @@ has_bundle() {
 
 GLOBAL_CURSOR_SKILLS="${HOME}/.cursor/skills"
 GLOBAL_CLAUDE_SKILLS="${HOME}/.claude/skills"
+GLOBAL_CODEX_SKILLS="${HOME}/.agents/skills"
 
 global_cursor_skill_exists() {
   [[ -f "${GLOBAL_CURSOR_SKILLS}/${1}/SKILL.md" ]]
@@ -247,22 +251,33 @@ global_claude_skill_exists() {
   [[ -f "${GLOBAL_CLAUDE_SKILLS}/${1}/SKILL.md" ]]
 }
 
+global_codex_skill_exists() {
+  [[ -f "${GLOBAL_CODEX_SKILLS}/${1}/SKILL.md" ]]
+}
+
 # 项目级安装前检查：全局已有同名 Skill 则不再写入项目目录（返回 0=可安装, 1=跳过）
 can_install_project_skill() {
-  local name="$1" target="${2:-both}"
+  local name="$1" target="${2:-all}"
 
   $GLOBAL && return 0
 
-  if [[ "$target" == "cursor" || "$target" == "both" ]] && $INSTALL_CURSOR; then
+  if [[ "$target" == "cursor" || "$target" == "all" ]] && $INSTALL_CURSOR; then
     if global_cursor_skill_exists "$name"; then
       warn "跳过 Cursor 项目 Skill: ${name}（全局已有 ${GLOBAL_CURSOR_SKILLS}/${name}/）"
       return 1
     fi
   fi
 
-  if [[ "$target" == "claude" || "$target" == "both" ]] && $INSTALL_CLAUDE; then
+  if [[ "$target" == "claude" || "$target" == "all" ]] && $INSTALL_CLAUDE; then
     if global_claude_skill_exists "$name"; then
       warn "跳过 Claude 项目 Skill: ${name}（全局已有 ${GLOBAL_CLAUDE_SKILLS}/${name}/）"
+      return 1
+    fi
+  fi
+
+  if [[ "$target" == "codex" || "$target" == "all" ]] && $INSTALL_CODEX; then
+    if global_codex_skill_exists "$name"; then
+      warn "跳过 Codex 项目 Skill: ${name}（全局已有 ${GLOBAL_CODEX_SKILLS}/${name}/）"
       return 1
     fi
   fi
@@ -319,7 +334,7 @@ for t in data.get('tree', []):
   return 1
 }
 
-# 安装完整 Skill 目录（Claude + Cursor）
+# 安装完整 Skill 目录（Claude + Cursor + Codex）
 install_skill_directory() {
   local name="$1" repo="$2" src_path="$3"
   local branch="${4:-main}"
@@ -338,6 +353,14 @@ install_skill_directory() {
     mkdir -p "$cursor_dest"
     if download_github_path "$repo" "$src_path" "$cursor_dest" "$branch"; then
       success "Cursor Skill → ${cursor_dest}/"
+    fi
+  fi
+
+  if $INSTALL_CODEX && can_install_project_skill "$name" "codex"; then
+    local codex_dest="${CODEX_SKILLS_DIR}/${name}"
+    mkdir -p "$codex_dest"
+    if download_github_path "$repo" "$src_path" "$codex_dest" "$branch"; then
+      success "Codex Skill → ${codex_dest}/"
     fi
   fi
 }
@@ -377,6 +400,14 @@ install_spencer_skill() {
       success "Cursor → $dest"
     fi
   fi
+
+
+  if $INSTALL_CODEX && can_install_project_skill "$name" "codex"; then
+    local dest="${CODEX_SKILLS_DIR}/${name}/SKILL.md"
+    if safe_curl "${GITHUB_RAW}/${SPENCER_SKILLS_REPO}/main/${src}" "$dest"; then
+      success "Codex → $dest"
+    fi
+  fi
 }
 
 # 安装 Cursor .mdc 规则（仅项目级有效）
@@ -408,7 +439,8 @@ ${BOLD}用法:${RESET}
 ${BOLD}选项:${RESET}
   --claude        仅处理 Claude Code
   --cursor        仅处理 Cursor
-  --global        全局安装（Claude: ~/.claude/ | Cursor: ~/.cursor/）
+  --codex         仅处理 Codex CLI
+  --global        全局安装（Claude: ~/.claude/ | Cursor: ~/.cursor/ | Codex: ~/.agents/）
   --karpathy      安装 Karpathy Guidelines + Self-Rationalization Guard
   --uiux          安装 UI/UX Pro Max Skill
   --nextjs        安装 Vercel React/Next.js Skills
@@ -448,6 +480,9 @@ ${BOLD}示例:${RESET}
   # Next.js 前端 Skills
   bash install-ai-skills.sh --nextjs --cursor
 
+  # Codex CLI 全局 Skills
+  bash install-ai-skills.sh --all --global --codex
+
   # 全栈精选 Rules + Skills
   bash install-ai-skills.sh --awesome --cursor-rules
 
@@ -465,12 +500,13 @@ EOF
 
 # ── 参数解析 ─────────────────────────────────────────────────────────────────
 parse_args() {
-  local only_claude=false only_cursor=false
+  local only_claude=false only_cursor=false only_codex=false
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --claude)       only_claude=true ;;
       --cursor)       only_cursor=true ;;
+      --codex)        only_codex=true ;;
       --global)       GLOBAL=true ;;
       --karpathy)     BUNDLES+=("karpathy") ;;
       --uiux)         BUNDLES+=("uiux") ;;
@@ -495,10 +531,10 @@ parse_args() {
     BUNDLES=(karpathy uiux)
   fi
 
-  if $only_claude && ! $only_cursor; then
-    INSTALL_CURSOR=false
-  elif $only_cursor && ! $only_claude; then
-    INSTALL_CLAUDE=false
+  if $only_claude || $only_cursor || $only_codex; then
+    INSTALL_CLAUDE=$only_claude
+    INSTALL_CURSOR=$only_cursor
+    INSTALL_CODEX=$only_codex
   fi
 }
 
@@ -510,10 +546,12 @@ get_paths() {
     # 全局 rules 在 Cursor 里是 SQLite，无文件路径，不支持直接写入
     CURSOR_SKILLS_DIR="$HOME/.cursor/skills"
     CURSOR_RULES=""  # 全局模式下不使用
+    CODEX_SKILLS_DIR="$HOME/.agents/skills"
   else
     CLAUDE_ROOT="$(pwd)"
     CURSOR_SKILLS_DIR="$(pwd)/.cursor/skills"
     CURSOR_RULES="$(pwd)/.cursor/rules"
+    CODEX_SKILLS_DIR="$(pwd)/.agents/skills"
   fi
 
   CLAUDE_MD="${CLAUDE_ROOT}/CLAUDE.md"
@@ -616,6 +654,20 @@ install_karpathy_cursor() {
       fi
       rm -f "$tmpfile"
     fi
+  fi
+}
+
+install_karpathy_codex() {
+  header "Karpathy Guidelines → Codex CLI"
+
+  if ! can_install_project_skill "karpathy-guidelines" "codex"; then
+    return 0
+  fi
+
+  local skill_dest="${CODEX_SKILLS_DIR}/karpathy-guidelines/SKILL.md"
+  info "下载 Codex Skill ..."
+  if safe_curl "${KARPATHY_BASE}/skills/karpathy-guidelines/SKILL.md" "$skill_dest"; then
+    success "Codex Skill → $skill_dest"
   fi
 }
 
@@ -776,37 +828,34 @@ download_uiux_skill_files() {
   fi
   success "SKILL.md → $skill_md"
 
-  # 修正 SKILL.md 中的 python3 路径（全局安装时用绝对路径）
-  if $GLOBAL; then
-    local abs_dir
-    abs_dir="$(echo "$dest_dir" | sed "s|$HOME|~|g")"
-    sed -i.bak "s|\.claude/skills/ui-ux-pro-max|${abs_dir}|g" "$skill_md" 2>/dev/null || \
-    sed -i '' "s|\.claude/skills/ui-ux-pro-max|${abs_dir}|g" "$skill_md" 2>/dev/null || true
-    rm -f "${skill_md}.bak"
+  # 上游文件可能使用 Claude 目录或插件根目录，统一改成实际安装路径。
+  # 先替换带 ${CLAUDE_PLUGIN_ROOT} 的完整前缀，避免产生“插件路径 + 绝对路径”。
+  sed -i.bak \
+    -e "s|\${CLAUDE_PLUGIN_ROOT}/\.claude/skills/ui-ux-pro-max|${dest_dir}|g" \
+    -e "s|\.claude/skills/ui-ux-pro-max|${dest_dir}|g" \
+    "$skill_md" 2>/dev/null || true
+  rm -f "${skill_md}.bak"
+
+  # 直接跟随上游目录，避免数据文件改名或新增 stacks/ 后本地名单过期。
+  if ! download_github_path "$UIUX_REPO" "src/ui-ux-pro-max/data" "${dest_dir}/data"; then
+    warn "UI/UX data 目录完整下载失败，尝试最小数据集..."
+    local data_files=("products.csv" "styles.csv" "colors.csv" "typography.csv" "charts.csv" "landing.csv" "ux-guidelines.csv")
+    local f
+    for f in "${data_files[@]}"; do
+      safe_curl "${UIUX_BASE}/src/ui-ux-pro-max/data/${f}" "${dest_dir}/data/${f}" || warn "  跳过 data/${f}"
+    done
   fi
 
-  # 数据文件
-  local data_files=("products.csv" "styles.csv" "colors.csv" "typography.csv" "charts.csv" "ux.csv" "landing.csv")
-  local ok_count=0
-  for f in "${data_files[@]}"; do
-    if safe_curl "${UIUX_BASE}/src/ui-ux-pro-max/data/${f}" "${dest_dir}/data/${f}"; then
-      (( ok_count++ )) || true
-    else
-      warn "  跳过 data/${f}"
-    fi
-  done
+  if ! download_github_path "$UIUX_REPO" "src/ui-ux-pro-max/scripts" "${dest_dir}/scripts"; then
+    warn "UI/UX scripts 目录完整下载失败，尝试最小脚本集..."
+    local script_files=("search.py" "core.py" "design_system.py")
+    local f
+    for f in "${script_files[@]}"; do
+      safe_curl "${UIUX_BASE}/src/ui-ux-pro-max/scripts/${f}" "${dest_dir}/scripts/${f}" || warn "  跳过 scripts/${f}"
+    done
+  fi
 
-  # 脚本文件
-  local script_files=("search.py" "core.py" "design_system.py")
-  for f in "${script_files[@]}"; do
-    if safe_curl "${UIUX_BASE}/src/ui-ux-pro-max/scripts/${f}" "${dest_dir}/scripts/${f}"; then
-      (( ok_count++ )) || true
-    else
-      warn "  跳过 scripts/${f}"
-    fi
-  done
-
-  info "下载完成，共获取 ${ok_count} 个文件"
+  info "UI/UX Pro Max 核心目录下载完成"
   return 0
 }
 
@@ -884,20 +933,32 @@ MDRULE
   fi
 }
 
+install_uiux_codex_manual() {
+  header "UI/UX Pro Max Skill → Codex CLI（手动下载）"
+  can_install_project_skill "ui-ux-pro-max" "codex" || return 0
+  local dest="${CODEX_SKILLS_DIR}/ui-ux-pro-max"
+  if download_uiux_skill_files "$dest"; then
+    success "UI/UX Skill 已安装到 $dest"
+  fi
+}
+
 install_uiux() {
   header "UI/UX Pro Max Skill"
 
   local uipro_ok=false
-  if install_uiux_via_uipro; then
-    uipro_ok=true
-  else
-    warn "uipro-cli 不可，改用手动 curl 下载..."
+  if $INSTALL_CLAUDE || $INSTALL_CURSOR; then
+    if install_uiux_via_uipro; then
+      uipro_ok=true
+    else
+      warn "uipro-cli 不可，改用手动 curl 下载..."
+    fi
   fi
 
   # 无论 uipro 是否成功，都验证关键文件是否存在
   # uipro 有时只创建目录而不写入文件（已知 bug），需要补全
   local need_manual_claude=false
   local need_manual_cursor=false
+  local need_manual_codex=false
 
   if $INSTALL_CLAUDE; then
     if ! $GLOBAL && global_claude_skill_exists "ui-ux-pro-max"; then
@@ -927,8 +988,22 @@ install_uiux() {
     fi
   fi
 
+  if $INSTALL_CODEX; then
+    if ! $GLOBAL && global_codex_skill_exists "ui-ux-pro-max"; then
+      : # 使用全局 Skill，无需项目验证
+    else
+      local codex_skill="${CODEX_SKILLS_DIR}/ui-ux-pro-max/SKILL.md"
+      if [[ ! -f "$codex_skill" ]]; then
+        need_manual_codex=true
+      else
+        success "Codex SKILL.md 验证通过: $codex_skill"
+      fi
+    fi
+  fi
+
   if $need_manual_claude; then install_uiux_claude_manual; fi
   if $need_manual_cursor; then install_uiux_cursor_manual; fi
+  if $need_manual_codex; then install_uiux_codex_manual; fi
 }
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -1069,6 +1144,13 @@ install_perf_bundle() {
     if safe_curl "${GITHUB_RAW}/${PERF_SKILLS_REPO}/master/setup-perf.sh" "${claude_perf}/setup-perf.sh"; then
       chmod +x "${claude_perf}/setup-perf.sh" 2>/dev/null || true
       success "perf 辅助脚本 → ${claude_perf}/setup-perf.sh"
+    fi
+  fi
+  if $INSTALL_CODEX && can_install_project_skill "linux-perf" "codex"; then
+    local codex_perf="${CODEX_SKILLS_DIR}/linux-perf"
+    if safe_curl "${GITHUB_RAW}/${PERF_SKILLS_REPO}/master/setup-perf.sh" "${codex_perf}/setup-perf.sh"; then
+      chmod +x "${codex_perf}/setup-perf.sh" 2>/dev/null || true
+      success "perf 辅助脚本 → ${codex_perf}/setup-perf.sh"
     fi
   fi
 
@@ -1251,10 +1333,27 @@ print_summary() {
     fi
   fi
 
+  if $INSTALL_CODEX; then
+    echo -e "  ${BOLD}Codex CLI:${RESET}"
+    has_bundle karpathy     && echo -e "    ✔ Karpathy Skill      → ${CODEX_SKILLS_DIR}/karpathy-guidelines/"
+    has_bundle karpathy     && echo -e "    ✔ Self-Rationalization Guard → ${CODEX_SKILLS_DIR}/self-rationalization-guard/"
+    has_bundle uiux         && echo -e "    ✔ UI/UX Pro Max       → ${CODEX_SKILLS_DIR}/ui-ux-pro-max/"
+    has_bundle nextjs       && echo -e "    ✔ Next.js/React       → ${CODEX_SKILLS_DIR}/{react-best-practices,composition-patterns,...}/"
+    has_bundle react-native && echo -e "    ✔ React Native        → ${CODEX_SKILLS_DIR}/{react-native-best-practices,...}/"
+    has_bundle tdd          && echo -e "    ✔ TDD                 → ${CODEX_SKILLS_DIR}/{tdd,parallel-test-fixing,...}/"
+    has_bundle awesome      && echo -e "    ✔ Awesome Skills      → ${CODEX_SKILLS_DIR}/{parallel-test-fixing,adding-docker,...}/"
+    has_bundle devops       && echo -e "    ✔ DevOps              → ${CODEX_SKILLS_DIR}/{adding-docker,setting-up-ci,...}/"
+    has_bundle perf         && echo -e "    ✔ Perf                → ${CODEX_SKILLS_DIR}/{linux-kernel-pro,linux-perf,...}/"
+    has_bundle office       && echo -e "    ✔ Office Skills       → ${CODEX_SKILLS_DIR}/{pptx,docx,xlsx,pdf}/"
+    if has_bundle nestjs || has_bundle cursor-rules; then
+      echo -e "    ${YELLOW}• .mdc 规则仅用于 Cursor，Codex 不安装这些项${RESET}"
+    fi
+  fi
+
   echo ""
   echo -e "  ${YELLOW}提示:${RESET}"
   if ! $GLOBAL; then
-    echo -e "  • 重启 Claude Code / Cursor 后规则生效"
+    echo -e "  • 如新 Skill 未出现，请重启对应的 Claude Code / Cursor / Codex"
     echo -e "  • 如需全局安装，追加 ${CYAN}--global${RESET} 参数重新运行"
   else
     echo -e "  • 全局规则对所有项目生效，重启编辑器后即可使用"
@@ -1286,13 +1385,14 @@ main() {
 
   local scope; $GLOBAL && scope="全局 (Global)" || scope="当前项目 (Project)"
   info "安装范围: ${scope}"
-  info "安装目标: $( ($INSTALL_CLAUDE && echo -n 'Claude Code ') ; ($INSTALL_CURSOR && echo -n 'Cursor') )"
+  info "安装目标: $( ($INSTALL_CLAUDE && echo -n 'Claude Code ') ; ($INSTALL_CURSOR && echo -n 'Cursor ') ; ($INSTALL_CODEX && echo -n 'Codex CLI') )"
   info "安装包:   $(bundle_label)"
   echo ""
 
   if has_bundle karpathy; then
     $INSTALL_CLAUDE && install_karpathy_claude
     $INSTALL_CURSOR && install_karpathy_cursor
+    $INSTALL_CODEX && install_karpathy_codex
     install_self_rationalization_guard
   fi
 
