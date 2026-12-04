@@ -1104,7 +1104,6 @@ install_tdd_bundle() {
   header "TDD 辅助 Skills (awesome-cursor-skills)"
   local skills=(
     "parallel-test-fixing"
-    "writing-tests"
     "python-tdd-with-uv"
     "grinding-until-pass"
   )
@@ -1126,8 +1125,6 @@ install_devops_bundle() {
     "kubernetes-deploying"
     "parallel-ci-triage"
     "incident-response"
-    "monitoring-terminal-errors"
-    "tailing-build-output"
   )
   for skill in "${skills[@]}"; do
     install_spencer_skill "$skill"
@@ -1182,9 +1179,6 @@ install_perf_bundle() {
   header "Performance Skills (spencerpauly/awesome-cursor-skills)"
   local perf_skills=(
     "profiling-performance"
-    "auditing-performance"
-    "monitoring-terminal-errors"
-    "tailing-build-output"
   )
   for skill in "${perf_skills[@]}"; do
     install_spencer_skill "$skill"
@@ -1211,13 +1205,7 @@ install_perf_bundle() {
 install_awesome_bundle() {
   header "Awesome Cursor Skills 精选 (spencerpauly/awesome-cursor-skills)"
   local skills=(
-    "parallel-test-fixing"
-    "react-native-patterns"
-    "adding-docker"
     "systematic-debugging"
-    "reviewing-code"
-    "writing-tests"
-    "setting-up-ci"
     "babysitting-pr"
     "codebase-onboarding"
   )
@@ -1337,7 +1325,7 @@ print_summary() {
     has_bundle nextjs       && echo -e "    ✔ Next.js/React       → ${CLAUDE_SKILLS}/{react-best-practices,composition-patterns,...}/"
     has_bundle react-native && echo -e "    ✔ React Native        → ${CLAUDE_SKILLS}/{react-native-best-practices,...}/"
     has_bundle tdd          && echo -e "    ✔ TDD                 → ${CLAUDE_SKILLS}/tdd/"
-    has_bundle awesome      && echo -e "    ✔ Awesome Skills      → ${CLAUDE_SKILLS}/{parallel-test-fixing,adding-docker,...}/"
+    has_bundle awesome      && echo -e "    ✔ Awesome Skills      → ${CLAUDE_SKILLS}/{systematic-debugging,babysitting-pr,...}/"
     has_bundle devops       && echo -e "    ✔ DevOps              → ${CLAUDE_SKILLS}/{adding-docker,setting-up-ci,kubernetes-deploying,...}/"
     has_bundle perf         && echo -e "    ✔ Perf                → ${CLAUDE_SKILLS}/{linux-kernel-pro,linux-perf,profiling-performance,...}/"
     has_bundle office       && echo -e "    ✔ Office Skills       → ${CLAUDE_SKILLS}/{pptx,docx,xlsx,pdf}/"
@@ -1364,7 +1352,7 @@ print_summary() {
     has_bundle nestjs       && echo -e "    ✔ NestJS Rules         → ${CURSOR_RULES}/nestjs-*.mdc"
     has_bundle react-native && echo -e "    ✔ React Native Skills  → ${CURSOR_SKILLS_DIR}/{react-native-best-practices,...}/"
     has_bundle tdd          && echo -e "    ✔ TDD Skills           → ${CURSOR_SKILLS_DIR}/{tdd,parallel-test-fixing,...}/"
-    has_bundle awesome      && echo -e "    ✔ Awesome Skills       → ${CURSOR_SKILLS_DIR}/{parallel-test-fixing,adding-docker,...}/"
+    has_bundle awesome      && echo -e "    ✔ Awesome Skills       → ${CURSOR_SKILLS_DIR}/{systematic-debugging,babysitting-pr,...}/"
     has_bundle cursor-rules && echo -e "    ✔ Cursor Rules 精选    → ${CURSOR_RULES}/*.mdc"
     has_bundle devops       && echo -e "    ✔ DevOps Skills        → ${CURSOR_SKILLS_DIR}/{adding-docker,setting-up-ci,...}/"
     has_bundle devops       && echo -e "    ✔ DevOps Rules         → ${CURSOR_RULES}/{docker,github-*,vercel-deployment}.mdc"
@@ -1384,7 +1372,7 @@ print_summary() {
     has_bundle nextjs       && echo -e "    ✔ Next.js/React       → ${CODEX_SKILLS_DIR}/{react-best-practices,composition-patterns,...}/"
     has_bundle react-native && echo -e "    ✔ React Native        → ${CODEX_SKILLS_DIR}/{react-native-best-practices,...}/"
     has_bundle tdd          && echo -e "    ✔ TDD                 → ${CODEX_SKILLS_DIR}/{tdd,parallel-test-fixing,...}/"
-    has_bundle awesome      && echo -e "    ✔ Awesome Skills      → ${CODEX_SKILLS_DIR}/{parallel-test-fixing,adding-docker,...}/"
+    has_bundle awesome      && echo -e "    ✔ Awesome Skills      → ${CODEX_SKILLS_DIR}/{systematic-debugging,babysitting-pr,...}/"
     has_bundle devops       && echo -e "    ✔ DevOps              → ${CODEX_SKILLS_DIR}/{adding-docker,setting-up-ci,...}/"
     has_bundle perf         && echo -e "    ✔ Perf                → ${CODEX_SKILLS_DIR}/{linux-kernel-pro,linux-perf,...}/"
     has_bundle office       && echo -e "    ✔ Office Skills       → ${CODEX_SKILLS_DIR}/{pptx,docx,xlsx,pdf}/"

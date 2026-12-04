@@ -108,7 +108,7 @@ git commit -m "chore: add AI skills and rules"
 
 **Skills**（`spencerpauly/awesome-cursor-skills`）：
 
-`adding-docker` · `setting-up-ci` · `setting-up-terraform` · `kubernetes-deploying` · `parallel-ci-triage` · `incident-response` · `monitoring-terminal-errors` · `tailing-build-output`
+`adding-docker` · `setting-up-ci` · `setting-up-terraform` · `kubernetes-deploying` · `parallel-ci-triage` · `incident-response`
 
 **Rules**（`PatrickJS/awesome-cursorrules`，仅项目级）：
 
@@ -122,9 +122,7 @@ git commit -m "chore: add AI skills and rules"
 |------|--------|------|
 | [UtsavBalar1231/claude-code-configs](https://github.com/UtsavBalar1231/claude-code-configs) | `linux-kernel-pro` | 内核模块、驱动、DMA、调试 |
 | [caomengxuan666/perf-skills](https://github.com/caomengxuan666/perf-skills) | `linux-perf` | perf 分析 workflow + `setup-perf.sh` |
-| spencerpauly | `profiling-performance` 等 4 个 | 性能剖析、审计、终端监控 |
-
-spencerpauly 包含：`profiling-performance`、`auditing-performance`、`monitoring-terminal-errors`、`tailing-build-output`
+| spencerpauly | `profiling-performance` | 性能剖析 |
 
 **Rules**（仅项目级）：
 
@@ -146,7 +144,7 @@ karpathy → uiux → nextjs → nestjs → react-native → tdd → awesome →
 注意：
 
 - 只装各包函数内写死的**精选项**，不是上游仓库全量
-- 包之间有重叠（如 `docker.mdc`、`adding-docker`），重复安装幂等，会覆盖同路径文件
+- Skill 已按包去重，同一 Skill 只在一个包里安装；`.mdc` 规则仍有少量重叠（如 `docker.mdc`），重复安装幂等
 - 体积大、耗时长（`nextjs` 单包 200+ 文件），`--uiux` 需 `npm` / `uipro-cli`
 
 ---
