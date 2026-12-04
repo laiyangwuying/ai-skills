@@ -576,7 +576,8 @@ install_karpathy_claude() {
 
   if [[ -f "$CLAUDE_MD" ]]; then
     warn "已存在 $CLAUDE_MD，将内容追加到末尾"
-    append_if_missing "$CLAUDE_MD" "$(cat "$tmpfile")" "Karpathy Guidelines"
+    # marker 必须是上游 CLAUDE.md 内容里真实存在的字符串，否则防重复永远失效
+    append_if_missing "$CLAUDE_MD" "$(cat "$tmpfile")" "Behavioral guidelines to reduce common LLM coding mistakes"
   else
     mkdir -p "$(dirname "$CLAUDE_MD")"
     cp "$tmpfile" "$CLAUDE_MD"
