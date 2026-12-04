@@ -22,6 +22,8 @@
 #   --cursor-rules  安装 awesome-cursorrules 精选
 #   --devops        安装 Docker / CI / DevOps Skills + Rules
 #   --perf          安装内核 / 网络 / 性能调优 Skills + Rules
+#   --rust          安装 Rust 迁移 Skill（rust-anything）
+#   --rust-skills   安装 Rust 开发知识体系（actionbook/rust-skills）
 #   --all           安装以上全部
 #   --help          显示帮助
 #
@@ -53,6 +55,8 @@ PERF_SKILLS_REPO="caomengxuan666/perf-skills"
 NGINX_RULES_REPO="sanjeed5/awesome-cursor-rules-mdc"
 KADALIAO_SKILLS_REPO="kadaliao/claude-code-skills-collection"
 OFFICE_SKILLS_REPO="anthropics/skills"
+RUST_ANYTHING_REPO="erkamyaman/rust-anything"
+RUST_SKILLS_REPO="actionbook/rust-skills"
 
 # ── 默认配置 ─────────────────────────────────────────────────────────────────
 INSTALL_CLAUDE=true
@@ -473,7 +477,9 @@ ${BOLD}选项:${RESET}
   --devops        安装 Docker / CI / Bash / DevOps（Skills + Rules）
   --perf          安装内核 / 网络 / 性能调优（Kernel、perf、NGINX 等）
   --office        安装 Office 文档技能（PPTX / DOCX / XLSX / PDF）
-  --all           安装以上全部 Skill 包（不含 --office）
+  --rust          安装 Rust 迁移 Skill（rust-anything）
+  --rust-skills   安装 Rust 开发知识体系（actionbook/rust-skills，38 个 skill）
+  --all           安装以上全部 Skill 包（不含 --office / --rust / --rust-skills）
   --help          显示此帮助
 
 ${BOLD}Skill 包来源:${RESET}
@@ -487,6 +493,8 @@ ${BOLD}Skill 包来源:${RESET}
   Cursor Rules    PatrickJS/awesome-cursorrules
   DevOps          spencerpauly/awesome-cursor-skills + PatrickJS/awesome-cursorrules
   Perf            UtsavBalar1231/claude-code-configs + caomengxuan666/perf-skills + 等
+  Rust            erkamyaman/rust-anything
+  Rust Skills     actionbook/rust-skills（router + m 系列 + domain + 工具）
 
 ${BOLD}示例:${RESET}
   # 默认：项目级安装 Karpathy + UI/UX
@@ -540,6 +548,8 @@ parse_args() {
       --devops)       BUNDLES+=("devops") ;;
       --perf)         BUNDLES+=("perf") ;;
       --office)       BUNDLES+=("office") ;;
+      --rust)         BUNDLES+=("rust") ;;
+      --rust-skills)  BUNDLES+=("rust-skills") ;;
       --all)          BUNDLES=(karpathy uiux nextjs nestjs react-native tdd awesome cursor-rules devops perf) ;;
       --help|-h)      show_help; exit 0 ;;
       *) warn "未知参数: $1，已忽略" ;;
@@ -1285,6 +1295,43 @@ install_office_bundle() {
   warn "Office Skills 依赖 Python / Node.js / pandoc / libreoffice 等，具体以各 skill 的 SKILL.md 为准"
 }
 
+# ══════════════════════════════════════════════════════════════════════════════
+# ── Rust Migration Skill (rust-anything) ─────────────────────────────────────
+# ══════════════════════════════════════════════════════════════════════════════
+
+install_rust_bundle() {
+  header "Rust Migration Skill (erkamyaman/rust-anything)"
+  install_skill_directory "rust-anything" "$RUST_ANYTHING_REPO" "skills/rust-anything"
+  warn "rust-anything 需要 CLI：cargo install rust-anything（使用时需在 PATH 中）"
+}
+
+# ══════════════════════════════════════════════════════════════════════════════
+# ── Rust Developer Knowledge System (actionbook/rust-skills) ──────────────────
+# ══════════════════════════════════════════════════════════════════════════════
+
+install_rust_skills_bundle() {
+  header "Rust 开发知识体系 (actionbook/rust-skills)"
+  local skills=(
+    # 入口与核心
+    "rust-router" "rust-learner" "rust-daily" "coding-guidelines" "unsafe-checker"
+    # 语言机制 m01-m15
+    "m01-ownership" "m02-resource" "m03-mutability" "m04-zero-cost" "m05-type-driven"
+    "m06-error-handling" "m07-concurrency" "m09-domain" "m10-performance" "m11-ecosystem"
+    "m12-lifecycle" "m13-domain-error" "m14-mental-model" "m15-anti-pattern"
+    # 领域知识
+    "domain-cli" "domain-web" "domain-cloud-native" "domain-embedded"
+    "domain-iot" "domain-ml" "domain-fintech"
+    # 工具与实验
+    "meta-cognition-parallel" "rust-call-graph" "rust-code-navigator" "rust-deps-visualizer"
+    "rust-refactor-helper" "rust-skill-creator" "rust-symbol-analyzer" "rust-trait-explorer"
+    # 内部支持（user-invocable: false，供其它 workflow 调用）
+    "core-actionbook" "core-agent-browser" "core-dynamic-skills" "core-fix-skill-docs"
+  )
+  for skill in "${skills[@]}"; do
+    install_skill_directory "$skill" "$RUST_SKILLS_REPO" "skills/${skill}"
+  done
+}
+
 bundle_label() {
   local labels=()
   has_bundle karpathy      && labels+=("Karpathy")
@@ -1298,6 +1345,8 @@ bundle_label() {
   has_bundle devops        && labels+=("DevOps")
   has_bundle perf          && labels+=("Perf")
   has_bundle office        && labels+=("Office")
+  has_bundle rust          && labels+=("Rust")
+  has_bundle rust-skills   && labels+=("Rust Skills")
   echo "${labels[*]}"
 }
 
@@ -1329,6 +1378,8 @@ print_summary() {
     has_bundle devops       && echo -e "    ✔ DevOps              → ${CLAUDE_SKILLS}/{adding-docker,setting-up-ci,kubernetes-deploying,...}/"
     has_bundle perf         && echo -e "    ✔ Perf                → ${CLAUDE_SKILLS}/{linux-kernel-pro,linux-perf,profiling-performance,...}/"
     has_bundle office       && echo -e "    ✔ Office Skills       → ${CLAUDE_SKILLS}/{pptx,docx,xlsx,pdf}/"
+    has_bundle rust         && echo -e "    ✔ Rust Migration      → ${CLAUDE_SKILLS}/rust-anything/"
+    has_bundle rust-skills  && echo -e "    ✔ Rust Skills         → ${CLAUDE_SKILLS}/{rust-router,m01-ownership,...}/"
   fi
 
   if $INSTALL_CURSOR; then
@@ -1359,6 +1410,8 @@ print_summary() {
     has_bundle perf         && echo -e "    ✔ Perf Skills          → ${CURSOR_SKILLS_DIR}/{linux-kernel-pro,linux-perf,...}/"
     has_bundle perf         && echo -e "    ✔ Perf Rules           → ${CURSOR_RULES}/{network-troubleshoot,nginx-performance}.mdc"
     has_bundle office       && echo -e "    ✔ Office Skills        → ${CURSOR_SKILLS_DIR}/{pptx,docx,xlsx,pdf}/"
+    has_bundle rust         && echo -e "    ✔ Rust Migration       → ${CURSOR_SKILLS_DIR}/rust-anything/"
+    has_bundle rust-skills  && echo -e "    ✔ Rust Skills          → ${CURSOR_SKILLS_DIR}/{rust-router,m01-ownership,...}/"
     if $GLOBAL; then
       echo -e "  ${YELLOW}注意:${RESET} .mdc 规则仅支持项目级安装；全局 Skills 重启后在 Settings → Skills 可见"
     fi
@@ -1376,6 +1429,8 @@ print_summary() {
     has_bundle devops       && echo -e "    ✔ DevOps              → ${CODEX_SKILLS_DIR}/{adding-docker,setting-up-ci,...}/"
     has_bundle perf         && echo -e "    ✔ Perf                → ${CODEX_SKILLS_DIR}/{linux-kernel-pro,linux-perf,...}/"
     has_bundle office       && echo -e "    ✔ Office Skills       → ${CODEX_SKILLS_DIR}/{pptx,docx,xlsx,pdf}/"
+    has_bundle rust         && echo -e "    ✔ Rust Migration      → ${CODEX_SKILLS_DIR}/rust-anything/"
+    has_bundle rust-skills  && echo -e "    ✔ Rust Skills         → ${CODEX_SKILLS_DIR}/{rust-router,m01-ownership,...}/"
     if has_bundle nestjs || has_bundle cursor-rules; then
       echo -e "    ${YELLOW}• .mdc 规则仅用于 Cursor，Codex 不安装这些项${RESET}"
     fi
@@ -1440,6 +1495,8 @@ main() {
   if has_bundle devops;       then install_devops_bundle;       fi
   if has_bundle perf;         then install_perf_bundle;         fi
   if has_bundle office;       then install_office_bundle;       fi
+  if has_bundle rust;         then install_rust_bundle;         fi
+  if has_bundle rust-skills;  then install_rust_skills_bundle;  fi
 
   print_summary
 }

@@ -96,7 +96,9 @@ git commit -m "chore: add AI skills and rules"
 | `--devops` | spencerpauly + PatrickJS | Docker / CI / DevOps |
 | `--perf` | 多仓库精选 | 内核 / 网络 / 性能调优 |
 | `--office` | [anthropics/skills](https://github.com/anthropics/skills) | Office 文档技能（PPTX / DOCX / XLSX / PDF） |
-| `--all` | 以上 **10 个包**全部执行（不含 `--office`） | 内置精选列表，非上游整仓 |
+| `--rust` | [erkamyaman/rust-anything](https://github.com/erkamyaman/rust-anything) | Rust 迁移（TS/Py/Go/C/… → Rust） |
+| `--rust-skills` | [actionbook/rust-skills](https://github.com/actionbook/rust-skills) | Rust 开发知识体系（38 个 skill） |
+| `--all` | 以上 **10 个包**全部执行（不含 `--office` / `--rust` / `--rust-skills`） | 内置精选列表，非上游整仓 |
 
 未指定任何包时，默认安装 **Karpathy + UI/UX**。
 
@@ -132,6 +134,28 @@ git commit -m "chore: add AI skills and rules"
 | [sanjeed5/awesome-cursor-rules-mdc](https://github.com/sanjeed5/awesome-cursor-rules-mdc) | `nginx-performance.mdc` |
 
 > 上游暂无独立 RHEL `tuned-adm` / sysctl 专用 .mdc，已用 `web-app-optimization` 等作补充。
+
+### `--rust`
+
+**Skill**（`erkamyaman/rust-anything`）：
+
+`rust-anything` — 把 TypeScript/JavaScript、Python、Go、C、Ruby、Java、Kotlin、PHP、C#、PowerShell、Swift 迁移到 Rust。支持单个热函数到整个应用，逐单元移植并用原程序行为做校验；也可按 spec 新建 Rust CLI 应用。
+
+> 需要 CLI：`cargo install rust-anything`（使用时需在 PATH 中）。
+
+### `--rust-skills`
+
+**Skills**（`actionbook/rust-skills`，38 个）：
+
+| 分组 | Skill |
+|------|-------|
+| 入口与核心 | `rust-router` · `rust-learner` · `rust-daily` · `coding-guidelines` · `unsafe-checker` |
+| 语言机制 | `m01-ownership` · `m02-resource` · `m03-mutability` · `m04-zero-cost` · `m05-type-driven` · `m06-error-handling` · `m07-concurrency` · `m09-domain` · `m10-performance` · `m11-ecosystem` · `m12-lifecycle` · `m13-domain-error` · `m14-mental-model` · `m15-anti-pattern` |
+| 领域知识 | `domain-cli` · `domain-web` · `domain-cloud-native` · `domain-embedded` · `domain-iot` · `domain-ml` · `domain-fintech` |
+| 工具与实验 | `meta-cognition-parallel` · `rust-call-graph` · `rust-code-navigator` · `rust-deps-visualizer` · `rust-refactor-helper` · `rust-skill-creator` · `rust-symbol-analyzer` · `rust-trait-explorer` |
+| 内部支持 | `core-actionbook` · `core-agent-browser` · `core-dynamic-skills` · `core-fix-skill-docs`（`user-invocable: false`，供其它 workflow 调用） |
+
+`rust-router` 会按问题自动路由到对应子 skill（所有权/借用/并发/错误处理/领域等），建议整组装载。
 
 ### `--all`
 
@@ -203,6 +227,8 @@ $SCRIPT --devops --cursor                           # Docker / CI
 $SCRIPT --perf --cursor                             # 内核 / 网络 / 性能
 $SCRIPT --tdd --cursor                              # TDD / 测试
 $SCRIPT --awesome --cursor-rules --cursor           # 全栈精选
+$SCRIPT --rust --claude                              # Rust 迁移（rust-anything）
+$SCRIPT --rust-skills --claude                       # Rust 开发知识体系（38 个 skill）
 $SCRIPT --nestjs --devops --perf --cursor           # 组合
 $SCRIPT --nextjs --tdd --codex                      # Codex CLI 项目 Skills
 
@@ -220,6 +246,7 @@ $SCRIPT --all --global --codex
 | `curl` | 下载脚本与资源 | ✅ |
 | `python3` | 解析 GitHub 文件树 | ✅ |
 | `npm` / `npx` | UI/UX Pro Max（`uipro-cli`） | `--uiux` 时需要 |
+| `cargo` | rust-anything CLI（`cargo install rust-anything`） | `--rust` 使用时需要 |
 
 ### 可选：`GITHUB_TOKEN`
 
