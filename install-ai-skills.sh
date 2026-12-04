@@ -227,14 +227,32 @@ download_github_path_minimal() {
   return 1
 }
 
+# 追加内容并用安装器自写的标记包裹（<!-- ai-skills:MARKER:begin/end -->）。
+# 去重只认这个标记，不依赖上游文案是否变化；legacy_marker 用于兼容旧版
+# 已追加的裸内容，避免老用户升级后重复追加。
 append_if_missing() {
-  local file="$1" content="$2" marker="$3"
-  if [[ -f "$file" ]] && grep -qF "$marker" "$file" 2>/dev/null; then
-    warn "已存在 '$marker'，跳过追加到 $file"
-    return
+  local file="$1" content="$2" marker="$3" legacy_marker="${4:-}"
+  local begin="<!-- ai-skills:${marker}:begin -->"
+  local end="<!-- ai-skills:${marker}:end -->"
+
+  if [[ -f "$file" ]]; then
+    if grep -qF "$begin" "$file" 2>/dev/null; then
+      warn "已存在 '${marker}'，跳过追加到 $file"
+      return
+    fi
+    if [[ -n "$legacy_marker" ]] && grep -qF "$legacy_marker" "$file" 2>/dev/null; then
+      warn "已存在旧版 '${marker}' 内容，跳过追加到 $file"
+      return
+    fi
   fi
+
   mkdir -p "$(dirname "$file")"
-  echo -e "\n$content" >> "$file"
+  {
+    echo
+    echo "$begin"
+    printf '%s\n' "$content"
+    echo "$end"
+  } >> "$file"
 }
 
 has_bundle() {
@@ -576,8 +594,9 @@ install_karpathy_claude() {
 
   if [[ -f "$CLAUDE_MD" ]]; then
     warn "已存在 $CLAUDE_MD，将内容追加到末尾"
-    # marker 必须是上游 CLAUDE.md 内容里真实存在的字符串，否则防重复永远失效
-    append_if_missing "$CLAUDE_MD" "$(cat "$tmpfile")" "Behavioral guidelines to reduce common LLM coding mistakes"
+    # 用安装器标记去重；legacy_marker 兼容旧版追加的裸内容（该字符串存在于上游内容中）
+    append_if_missing "$CLAUDE_MD" "$(cat "$tmpfile")" "karpathy-guidelines" \
+      "Behavioral guidelines to reduce common LLM coding mistakes"
   else
     mkdir -p "$(dirname "$CLAUDE_MD")"
     cp "$tmpfile" "$CLAUDE_MD"
