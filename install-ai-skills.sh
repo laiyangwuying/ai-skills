@@ -30,7 +30,9 @@
 #   全局:    bash <(curl -fsSL https://raw.githubusercontent.com/laiyangwuying/ai-skills/main/install-ai-skills.sh) --global
 # =============================================================================
 
-set -euo pipefail
+# 不用 `set -e`：各 Skill 包下载失败时只打印 error/warn 并继续，避免单个包
+# 网络失败导致整个安装（尤其 --all）中途静默退出。
+set -uo pipefail
 
 # ── 颜色 ──────────────────────────────────────────────────────────────────────
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
@@ -50,7 +52,7 @@ KERNEL_CONFIGS_REPO="UtsavBalar1231/claude-code-configs"
 PERF_SKILLS_REPO="caomengxuan666/perf-skills"
 NGINX_RULES_REPO="sanjeed5/awesome-cursor-rules-mdc"
 KADALIAO_SKILLS_REPO="kadaliao/claude-code-skills-collection"
-OFFICE_SKILLS_REPO="tfriedel/claude-office-skills"
+OFFICE_SKILLS_REPO="anthropics/skills"
 
 # ── 默认配置 ─────────────────────────────────────────────────────────────────
 INSTALL_CLAUDE=true
@@ -306,7 +308,7 @@ for t in data.get('tree', []):
     if [[ -n "$files" ]]; then
       while IFS= read -r item; do
         [[ -z "$item" ]] && continue
-        local rel="${item#${prefix}}"
+        local rel="${item#"${prefix}"}"
         [[ -z "$rel" ]] && continue
         if safe_curl "${GITHUB_RAW}/${repo}/${branch}/${item}" "${dest_dir}/${rel}"; then
           (( count++ )) || true
@@ -367,7 +369,8 @@ install_skill_directory() {
 
 # 从任意仓库安装 Cursor .mdc 规则
 install_cursor_rule_from_repo() {
-  local repo="$1" src_path="$2" dest_name="${3:-$(basename "$src_path")}"
+  local repo="$1" src_path="$2"
+  local dest_name="${3:-$(basename "$src_path")}"
   local branch="${4:-main}"
 
   if ! $INSTALL_CURSOR; then return 0; fi
@@ -715,7 +718,7 @@ install_uiux_via_uipro() {
       warn "npm 安装失败，改 npx..."
       uipro_cmd="npx --yes uipro-cli"
     else
-      warn "uipro-cli 安装失败 (npm err: $(echo $_npm_out | tail -1))"; return 1
+      warn "uipro-cli 安装失败 (npm err: $(echo "${_npm_out}" | tail -1))"; return 1
     fi
   else
     warn "未找到 npm/npx，跳过 uipro-cli"; return 1
@@ -728,13 +731,15 @@ install_uiux_via_uipro() {
 
   run_uipro_in_dir() {
     local ai="$1" dir="$2"
-    pushd "$dir" > /dev/null
+    pushd "$dir" > /dev/null || return 1
     # 联网，失败再 --offline
     if $uipro_cmd init --ai "$ai" --force 2>/dev/null ||
        $uipro_cmd init --ai "$ai" --force --offline 2>/dev/null; then
-      popd > /dev/null; return 0
+      popd > /dev/null || return 1
+      return 0
     fi
-    popd > /dev/null; return 1
+    popd > /dev/null || return 1
+    return 1
   }
 
   if $GLOBAL; then
@@ -781,7 +786,7 @@ install_uiux_via_uipro() {
         if ! $installed; then
           # 列出 tmpdir 实际生成了什么，便于调试
           warn "uipro 未生成预期文件，实际内容:"
-          find "$tmpdir" -not -path "$tmpdir" | sed "s|$tmpdir/||" | head -20 | while read l; do warn "  $l"; done
+          find "$tmpdir" -not -path "$tmpdir" | sed "s|$tmpdir/||" | head -20 | while read -r l; do warn "  $l"; done
           ok=false
         fi
       else
@@ -1232,26 +1237,14 @@ install_cursor_rules_bundle() {
 # ══════════════════════════════════════════════════════════════════════════════
 
 install_office_bundle() {
-  header "Office Document Skills (tfriedel/claude-office-skills)"
+  header "Office Document Skills (anthropics/skills)"
 
   local formats=(pptx docx xlsx pdf)
   for fmt in "${formats[@]}"; do
-    install_skill_directory "$fmt" "$OFFICE_SKILLS_REPO" "public/${fmt}"
+    install_skill_directory "$fmt" "$OFFICE_SKILLS_REPO" "skills/${fmt}"
   done
 
-  # 追加 skills-system.md 到 CLAUDE.md（告知 Claude 必须先检查 skill 再写代码）
-  if $INSTALL_CLAUDE; then
-    local tmpfile; tmpfile="$(mktemp)"
-    if safe_curl "${GITHUB_RAW}/${OFFICE_SKILLS_REPO}/main/skills-system.md" "$tmpfile"; then
-      append_if_missing "$CLAUDE_MD" "$(cat "$tmpfile")" "skills-system"
-      success "skills-system.md → ${CLAUDE_MD}"
-    fi
-    rm -f "$tmpfile"
-  fi
-
-  warn "Office Skills 依赖 Python venv + Node.js，安装后请在项目目录执行:"
-  warn "  pip install -r requirements.txt   # Python 依赖"
-  warn "  npm install                        # Node.js 依赖（html2pptx）"
+  warn "Office Skills 依赖 Python / Node.js / pandoc / libreoffice 等，具体以各 skill 的 SKILL.md 为准"
 }
 
 bundle_label() {

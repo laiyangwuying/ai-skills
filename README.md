@@ -95,7 +95,7 @@ git commit -m "chore: add AI skills and rules"
 | `--cursor-rules` | [PatrickJS/awesome-cursorrules](https://github.com/PatrickJS/awesome-cursorrules) | 全栈精选 .mdc 规则 |
 | `--devops` | spencerpauly + PatrickJS | Docker / CI / DevOps |
 | `--perf` | 多仓库精选 | 内核 / 网络 / 性能调优 |
-| `--office` | [tfriedel/claude-office-skills](https://github.com/tfriedel/claude-office-skills) | Office 文档技能（PPTX / DOCX / XLSX / PDF） |
+| `--office` | [anthropics/skills](https://github.com/anthropics/skills) | Office 文档技能（PPTX / DOCX / XLSX / PDF） |
 | `--all` | 以上 **10 个包**全部执行（不含 `--office`） | 内置精选列表，非上游整仓 |
 
 未指定任何包时，默认安装 **Karpathy + UI/UX**。
