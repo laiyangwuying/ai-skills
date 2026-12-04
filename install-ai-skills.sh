@@ -1236,11 +1236,41 @@ install_cursor_rules_bundle() {
 # ── Office Document Skills (PPTX / DOCX / XLSX / PDF) ────────────────────────
 # ══════════════════════════════════════════════════════════════════════════════
 
+# 旧版（tfriedel/claude-office-skills）Office Skill 的遗留标记，用于自动迁移。
+# 新版 anthropics/skills 结构不同（无 ooxml/，recalc.py 在 scripts/ 下，pdf 无 *_test.py），
+# 检测到旧目录时先清空，避免残留文件与新结构混在一起误导模型。
+office_skill_is_legacy() {
+  local fmt="$1" dir="$2"
+  case "$fmt" in
+    pptx|docx) [[ -d "$dir/ooxml" ]] ;;
+    xlsx)      [[ -f "$dir/recalc.py" ]] ;;
+    pdf)       [[ -f "$dir/scripts/check_bounding_boxes_test.py" ]] ;;
+    *)         return 1 ;;
+  esac
+}
+
+# 清理各目标工具目录下遗留的旧版 Office Skill
+migrate_office_skill() {
+  local fmt="$1" root dir
+  local -a roots=()
+  $INSTALL_CLAUDE && roots+=("$CLAUDE_SKILLS")
+  $INSTALL_CURSOR && roots+=("$CURSOR_SKILLS_DIR")
+  $INSTALL_CODEX && roots+=("$CODEX_SKILLS_DIR")
+  for root in "${roots[@]}"; do
+    dir="${root}/${fmt}"
+    if [[ -d "$dir" ]] && office_skill_is_legacy "$fmt" "$dir"; then
+      warn "检测到旧版 Office Skill（tfriedel），自动迁移清理: ${dir}/"
+      rm -rf "$dir"
+    fi
+  done
+}
+
 install_office_bundle() {
   header "Office Document Skills (anthropics/skills)"
 
   local formats=(pptx docx xlsx pdf)
   for fmt in "${formats[@]}"; do
+    migrate_office_skill "$fmt"
     install_skill_directory "$fmt" "$OFFICE_SKILLS_REPO" "skills/${fmt}"
   done
 
